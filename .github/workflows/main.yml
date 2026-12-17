@@ -1,35 +1,24 @@
-name: Sync to Hugging Face hub
+name: Deploy to Hugging Face Spaces
 
 on:
   push:
-    branches: [main]
+    branches:
+      - main
   workflow_dispatch:
 
 jobs:
-  sync-to-hub:
+  deploy:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v3
+      - name: Checkout GitHub Repository
+        uses: actions/checkout@v4
         with:
-          fetch-depth: 0
           lfs: true
 
-      - name: Set up git
-        run: |
-          git config user.email "actions@github.com"
-          git config user.name "GitHub Actions"
-
-      - name: Pull latest changes from Hugging Face
-        env:
-          HF_TOKEN: ${{ secrets.HF_TOKEN }}
-        run: |
-          git remote add space https://Alaamothashana:$HF_TOKEN@huggingface.co/spaces/Alamothashana/OpenAI-Chatbot-Huggingface
-          git fetch space main
-          git merge space/main --allow-unrelated-histories --strategy-option=theirs
-
-      - name: Push to hub
-        env:
-          HF_TOKEN: ${{ secrets.HF_TOKEN }}
-        run: |
-          git push https://Alamothashana:$HF_TOKEN@huggingface.co/spaces/Alamothashana/OpenAI-Chatbot-Huggingface main
+      - name: Deploy to Hugging Face
+        uses: huggingface/hub-sync@v0.1.0
+        with:
+          github_repo_id: ${{ github.repository }}
+          huggingface_repo_id: Alamothashana/OpenAI-Chatbot-Huggingface
+          hf_token: ${{ secrets.HF_TOKEN }}
