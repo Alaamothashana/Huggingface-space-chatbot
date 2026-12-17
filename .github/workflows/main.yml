@@ -21,7 +21,7 @@ jobs:
         uses: huggingface/hub-sync@v0.3.0
         with:
           github_repo_id: ${{ github.repository }}
-          huggingface_repo_id: Alamothashana/huggingface-demo  
+          huggingface_repo_id: Alamothashana/OpenAI-Chatbot-Query-App
           hf_token: ${{ secrets.HF_TOKEN }}
           repo_type: space
           space_sdk: gradio
