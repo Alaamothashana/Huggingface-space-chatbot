@@ -1,27 +1,35 @@
-name: Deploy to Hugging Face Spaces
+name: Sync to Hugging Face hub
 
 on:
   push:
-    branches:
-      - main
-
+    branches: [main]
   workflow_dispatch:
 
 jobs:
-  deploy:
+  sync-to-hub:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout Repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v3
         with:
+          fetch-depth: 0
           lfs: true
 
-      - name: Deploy to Hugging Face
-        uses: huggingface/hub-sync@v0.3.0
-        with:
-          github_repo_id: ${{ github.repository }}
-          huggingface_repo_id: Alamothashana/OpenAI-Chatbot-Query-App
-          hf_token: ${{ secrets.HF_TOKEN }}
-          repo_type: space
-          space_sdk: gradio
+      - name: Set up git
+        run: |
+          git config user.email "action@github.com"
+          git config user.name "GitHub Actions"
+
+      - name: Pull latest changes from Hugging Face
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          git remote add space https://Alaamothashana:$HF_TOKEN@huggingface.co/spaces/Alamothashana/OpenAI-Chatbot-Query-App
+          git fetch space main
+          git merge space/main --allow-unrelated-histories --strategy-option=theirs
+
+      - name: Push to hub
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          git push https://Alamothashana:$HF_TOKEN@huggingface.co/spaces/Alamothashana/OpenAI-Chatbot-Query-App
